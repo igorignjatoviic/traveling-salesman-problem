@@ -1,77 +1,88 @@
-# Projektni zadatak br. 1 – Genetski algoritam: Problem putujućeg trgovca
+# Genetic Algorithm – Traveling Salesman Problem (TSP)
 
-## Predmet
-Nelinearno programiranje i evolutivni algoritmi
+## Course
+Nonlinear Programming and Evolutionary Algorithms
 
-## Tema
-Implementacija genetskog algoritma za rešavanje problema putujućeg trgovca (TSP).
+## Project Topic
+Implementation of a Genetic Algorithm for solving the Traveling Salesman Problem (TSP).
 
----
+## Problem Description
 
-## Opis problema
-Problem putujućeg trgovca (TSP) zahteva pronalaženje optimalnog redosleda obilaska svih gradova iz zadatog skupa tako da:
+The Traveling Salesman Problem (TSP) involves finding the optimal route through a given set of cities such that:
 
-- Svaki grad bude obiđen **tačno jednom**  
-- Ukupan pređeni put bude **najmanji mogući**  
-- Putovanje se **završava u gradu odakle je počelo**
+- Every city is visited **exactly once**.
+- The total travel distance is **minimized**.
+- The journey **ends in the city where it started**.
 
-Koordinate gradova su date u fajlu `data_tsp.txt`. Udaljenost između dva grada se računa pomoću Euklidske distance:
+The coordinates of the cities are provided in the `data_tsp.txt` file.
+
+The distance between two cities is calculated using the Euclidean distance formula:
 
 \[
-d(g_1, g_2) = \sqrt{(x_1 - x_2)^2 + (y_1 - y_2)^2}
+d(g_1, g_2) = \sqrt{(x_1-x_2)^2 + (y_1-y_2)^2}
 \]
 
----
+## Program Structure
 
-## Struktura programa
-Program je implementiran u Python-u i sastoji se od sledećih modula/funkcija:
+The program is implemented in Python and consists of the following modules and functions:
 
-- `loadCities(filename)` – učitava gradove i njihove koordinate iz fajla  
-- `generateInitialPopulation(size)` – kreira inicijalnu populaciju ruta (permutaije gradova)  
-- `totalDistance(route, cities)` – računa ukupnu udaljenost rute  
-- `tournamentSelection(cities, population, chromosomes)` – bira roditelje pomoću turnirske selekcije  
-- `orderCrossover(parent1, parent2)` – pravi dete iz dva roditelja pomoću order crossover operatora  
-- `swapMutation(route, mutationRate)` – menja mesta dva grada u ruti sa određenom verovatnoćom  
-- `elitis(cities, population)` – čuva najbolju jedinku (elitizam)  
-- `generateNewPopulation(cities, population)` – kreira novu generaciju iz postojeće populacije  
-- `generateGenerations(numGenerations, cities)` – glavni loop algoritma koji iterira kroz generacije i prati najbolje rešenje  
+- `loadCities(filename)` – Loads cities and their coordinates from a file.
+- `generateInitialPopulation(size)` – Generates the initial population of routes (permutations of cities).
+- `totalDistance(route, cities)` – Calculates the total distance of a given route.
+- `tournamentSelection(cities, population, chromosomes)` – Selects parents using tournament selection.
+- `orderCrossover(parent1, parent2)` – Creates an offspring from two parents using the Order Crossover (OX) operator.
+- `swapMutation(route, mutationRate)` – Swaps two cities in a route with a given probability.
+- `elitis(cities, population)` – Preserves the best individual using elitism.
+- `generateNewPopulation(cities, population)` – Generates a new population from the current one.
+- `generateGenerations(numGenerations, cities)` – The main algorithm loop that iterates through generations and tracks the best solution.
 
----
+## Optimization Criterion
 
-## Kriterijum optimalnosti
-Kriterijum optimalnosti je **minimalna ukupna pređena distanca** svih gradova u ruti. Najbolja jedinka je ruta sa najmanjom vrednošću `totalDistance`.
+The optimization criterion is the **minimum total travel distance** required to visit all cities.
 
----
+The best individual is the route with the lowest `totalDistance` value.
 
-## Implementacija operatora
-### Mutacija
-- Implementirana kao **swap mutation**  
-- Dva grada u ruti se nasumično zamene sa verovatnoćom `mutationRate`  
-- Ovo omogućava istraživanje novih ruta bez gubitka permutacije
+## Genetic Operators
 
-### Ukrštanje (Crossover)
-- Implementiran **order crossover (OX)**  
-- Deo rute prvog roditelja se kopira, a preostale pozicije se popunjavaju redom iz drugog roditelja bez duplikata  
-- Obezbeđuje validnu permutaciju gradova  
+### Mutation – Swap Mutation
 
----
+The algorithm uses the **swap mutation** operator:
 
-## Strategija odabira jedinki za ukrštanje
-- Koristi se **turnirska selekcija**  
-- Nasumično se bira `k` jedinki iz populacije  
-- Najbolja jedinka iz turnira postaje roditelj  
-- Proces se ponavlja za oba roditelja svakog crossover-a  
+- Two randomly selected cities in a route are swapped with a probability defined by `mutationRate`.
+- This introduces diversity into the population and allows the algorithm to explore new possible routes.
+- The permutation validity is preserved, ensuring that every city appears exactly once.
 
----
+### Crossover – Order Crossover (OX)
 
-## Odabir parametara algoritma
-- Veličina populacije: npr. 100 ruta  
-- Broj generacija: npr. 500  
-- Mutation rate: 0.2 (20% šanse za swap po jedinki)  
-- Turnirska selekcija: 3–10 kandidata po turniru  
-- Elitizam: 1 najbolja jedinka po generaciji se čuva  
+The algorithm uses the **Order Crossover (OX)** operator:
 
----
+- A segment of the first parent is copied into the offspring.
+- The remaining positions are filled with cities from the second parent, preserving their relative order and avoiding duplicates.
+- This guarantees that the offspring is a valid permutation of cities.
 
-## Rezultati algoritma
-- Program ispisuje najbolju rutu po generaciji i njenu ukupnu distancu
+## Parent Selection Strategy
+
+The algorithm uses **tournament selection** to select individuals for crossover:
+
+1. Randomly select `k` individuals from the population.
+2. Evaluate their fitness based on total route distance.
+3. Select the individual with the shortest route as a parent.
+4. Repeat the process to select the second parent.
+
+## Algorithm Parameters
+
+The following parameters can be used to configure the genetic algorithm:
+
+| Parameter | Example Value | Description |
+|---|---:|---|
+| Population size | 100 | Number of individuals in each generation |
+| Number of generations | 500 | Number of iterations |
+| Mutation rate | 0.2 | 20% probability of mutation per individual |
+| Tournament size | 3–10 | Number of candidates in each tournament |
+| Elitism | 1 | Number of best individuals preserved per generation |
+
+## Results
+
+The program outputs the best route found in each generation along with its total travel distance.
+
+The goal is to progressively improve the solution and find a route with the minimum possible total distance.
